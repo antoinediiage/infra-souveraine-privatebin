@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'monitoring'
+    static_configs:
+      - targets: ['10.0.2.10:9100']
+        labels:
+          instance: 'monitoring'
+          zone: 'MONITORING'
+
+  - job_name: 'bastion'
+    static_configs:
+      - targets: ['10.0.2.30:9100']
+        labels:
+          instance: 'bastion'
+          zone: 'MONITORING'
+
+  - job_name: 'privatebin'
+    static_configs:
+      - targets: ['10.0.1.10:9100']
+        labels:
+          instance: 'privatebin'
+          zone: 'APP'
+
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['10.0.1.20:9100']
+        labels:
+          instance: 'nginx'
+          zone: 'APP'
+
+  - job_name: 'postgresql'
+    static_configs:
+      - targets: ['10.0.3.10:9100']
+        labels:
+          instance: 'postgresql'
+          zone: 'BDD'

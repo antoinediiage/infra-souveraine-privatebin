@@ -1,0 +1,38 @@
+networks:
+  nginx_net:
+    driver: bridge
+
+services:
+
+  nginx:
+    container_name: nginx_proxy
+    image: nginx:alpine
+    restart: unless-stopped
+    networks:
+      - nginx_net
+    volumes:
+      - ./conf/privatebin.conf:/etc/nginx/conf.d/privatebin.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./logs:/var/log/nginx:rw
+    ports:
+      - "10.0.1.20:80:80"
+      - "10.0.1.20:443:443"
+    depends_on:
+      - crowdsec
+
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec:latest
+    restart: unless-stopped
+    networks:
+      - nginx_net
+    environment:
+      - COLLECTIONS=crowdsecurity/nginx
+    volumes:
+      - ./logs:/var/log/nginx:ro
+      - crowdsec_data:/var/lib/crowdsec/data
+      - crowdsec_config:/etc/crowdsec
+
+volumes:
+  crowdsec_data:
+  crowdsec_config:

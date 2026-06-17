@@ -1,0 +1,31 @@
+---
+- name: Healthcheck privatebin
+  hosts: all
+  gather_facts: yes
+  tasks:
+
+    - name: Vérifier uptime
+      command: uptime
+      register: uptime_result
+
+    - name: Afficher uptime
+      debug:
+        msg: "{{ inventory_hostname }} — {{ uptime_result.stdout }}"
+
+    - name: Vérifier espace disque
+      shell: df -h / | tail -1
+      register: disk_result
+
+    - name: Alerter si disque > 80%
+      fail:
+        msg: "ALERTE : Disque plein sur {{ inventory_hostname }} !"
+      when: disk_result.stdout | regex_search('([0-9]+)%') | regex_replace('%','') | int > 80
+
+    - name: Vérifier Docker
+      command: docker ps -q
+      register: docker_result
+      ignore_errors: yes
+
+    - name: Statut Docker
+      debug:
+        msg: "Docker sur {{ inventory_hostname }} : {{ 'OK' if docker_result.rc == 0 else 'KO' }}"

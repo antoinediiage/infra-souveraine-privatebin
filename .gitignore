@@ -1,0 +1,15 @@
+.env
+*.key
+*.pem
+*.crt
+id_ed25519*
+id_rsa*
+
+data/
+logs/
+record/
+drive/
+
+.DS_Store
+__pycache__/
+*.pyc

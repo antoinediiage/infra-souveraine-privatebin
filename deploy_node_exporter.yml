@@ -1,0 +1,40 @@
+---
+- name: Déployer Node Exporter sur toutes les machines
+  hosts: all
+  tasks:
+
+    - name: Créer répertoire node-exporter
+      file:
+        path: /opt/node-exporter
+        state: directory
+        mode: '0755'
+
+    - name: Déployer docker-compose Node Exporter
+      copy:
+        dest: /opt/node-exporter/docker-compose.yml
+        content: |
+          services:
+            node-exporter:
+              container_name: node_exporter
+              image: prom/node-exporter:latest
+              restart: unless-stopped
+              network_mode: host
+              pid: host
+              volumes:
+                - /:/host:ro,rslave
+              command:
+                - '--path.rootfs=/host'
+
+    - name: Démarrer Node Exporter
+      command: docker compose up -d
+      args:
+        chdir: /opt/node-exporter
+      ignore_errors: yes
+
+    - name: Vérifier Node Exporter actif
+      command: ss -tlnp
+      register: ports
+
+    - name: Statut Node Exporter
+      debug:
+        msg: "{{ 'Node Exporter OK :9100' if '9100' in ports.stdout else 'ATTENTION : 9100 absent' }}"

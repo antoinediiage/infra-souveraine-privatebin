@@ -1,0 +1,22 @@
+networks:
+  privatebin_net:
+    driver: bridge
+
+services:
+  privatebin:
+    container_name: privatebin
+    image: privatebin/nginx-fpm-alpine:latest
+    restart: unless-stopped
+    networks:
+      - privatebin_net
+    environment:
+      - TZ=Europe/Paris
+    volumes:
+      - ./config/conf.php:/srv/cfg/conf.php:ro
+    ports:
+      - "10.0.1.10:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

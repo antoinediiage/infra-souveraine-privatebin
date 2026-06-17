@@ -1,0 +1,41 @@
+[main]
+name = "PrivateBin Souverain"
+discussion = true
+defaultexpire = 1week
+defaultformatter = "plaintext"
+languagedefault = "fr"
+sizelimit = 10485760
+template = "bootstrap"
+basepath = ""
+compression = "none"
+fileupload = true
+
+[expire]
+list[] = 5min
+list[] = 10min
+list[] = 1hour
+list[] = 1day
+list[] = 1week
+list[] = 1month
+list[] = 1year
+list[] = never
+
+[traffic]
+limit = 10
+header = ""
+exempted = ""
+
+[purge]
+limit = 300
+batchsize = 10
+
+[model]
+; Stockage PostgreSQL via PDO (Zero-Knowledge : données chiffrées uniquement)
+class = Database
+
+[model_options]
+dsn = "pgsql:host=10.0.3.10;port=5432;dbname=privatebin_db"
+tbl = "privatebin_"
+usr = "privatebin_user"
+pwd = "CHANGER_MOI"
+opt[12] = true

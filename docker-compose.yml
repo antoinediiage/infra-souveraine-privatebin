@@ -1,0 +1,62 @@
+networks:
+  guac_net:
+    driver: bridge
+
+services:
+
+  postgres:
+    container_name: guac_postgres
+    image: postgres:${POSTGRES_VERSION}
+    restart: unless-stopped
+    networks:
+      - guac_net
+    environment:
+      PGDATA: /var/lib/postgresql/data/guacamole
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./data:/var/lib/postgresql/data:rw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  guacd:
+    container_name: guac_guacd
+    image: guacamole/guacd:${GUACAMOLE_VERSION}
+    restart: unless-stopped
+    networks:
+      - guac_net
+    volumes:
+      - ./drive:/drive:rw
+      - ./record:/record:rw
+
+  guacamole:
+    container_name: guac_web
+    image: guacamole/guacamole:${GUACAMOLE_VERSION}
+    restart: unless-stopped
+    networks:
+      - guac_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      guacd:
+        condition: service_started
+    environment:
+      GUACD_HOSTNAME: guacd
+      GUACD_PORT: 4822
+      POSTGRESQL_HOSTNAME: postgres
+      POSTGRESQL_PORT: 5432
+      POSTGRESQL_DATABASE: ${POSTGRES_DB}
+      POSTGRESQL_USERNAME: ${POSTGRES_USER}
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD}
+      RECORDING_SEARCH_PATH: /record
+    volumes:
+      - ./record:/record:rw
+      - ./extensions:/etc/guacamole/extensions:ro
+      - ./lib:/etc/guacamole/lib:ro
+    ports:
+      - "10.0.2.30:8080:8080"
